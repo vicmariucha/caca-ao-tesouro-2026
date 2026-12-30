@@ -1,0 +1,76 @@
+# Caça ao Tesouro 26 — Família Raulinos
+
+Missão de Ano Novo em grupo, feita para uma TV espelhada. React + Vite + Tailwind CSS + TypeScript.
+
+## Como rodar
+
+Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
+
+```bash
+npm install
+npm run dev
+```
+
+- Jogo: <http://localhost:5173>
+- Administração: <http://localhost:5173/admin> (PIN padrão: `2027`)
+
+Depois do `npm install`, o jogo funciona sem internet, desde que os vídeos sejam locais. Deixe o terminal aberto durante a festa.
+
+## Onde colocar os vídeos
+
+Dentro de `public/videos/`, com estes nomes:
+
+| Arquivo | Etapa |
+| --- | --- |
+| `agente-m.mp4` | Transmissão inicial |
+| `bianca.mp4` | Vídeo da Bianca |
+
+Use MP4 com vídeo H.264 e áudio AAC. Vídeo de iPhone (`.MOV`, HEVC) pode não abrir no Chrome. Para converter com o ffmpeg:
+
+```bash
+ffmpeg -i original.mov -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -movflags +faststart bianca.mp4
+```
+
+Para conferir: `/admin` > Vídeos > **Testar vídeo**. Também dá para usar um link direto de MP4 ou do YouTube, mas o YouTube depende da internet e mostra o título do vídeo na tela.
+
+## Como usar o `/admin`
+
+- **Cronômetro:** muda o horário de liberação (sempre no fuso de Brasília), soma ou tira minutos, libera na hora ou desliga o bloqueio.
+- **Progresso ao vivo:** mostra a etapa atual, pula para qualquer uma, libera uma pista ou reseta a festa.
+- **Vídeos, Pistas, Textos gerais e Arquivo final:** tudo é editável e salvo automaticamente.
+- **Dados e acesso:** exporta, importa, restaura os padrões e troca o PIN.
+
+Respostas, enigmas e locais ficam borrados até você clicar em **Mostrar respostas** ou no próprio campo.
+
+### Controlar sem mostrar spoiler na TV
+
+Espelhar mostra tudo o que está na tela do notebook. Para usar o `/admin` durante a festa, troque para **estender** a tela (Windows: `Win + P` > Estender), deixe o jogo na TV e o `/admin` no notebook. As duas janelas ficam sincronizadas, desde que estejam no **mesmo navegador do mesmo computador**.
+
+## Ensaio e checklist
+
+1. Em `/admin`, clique em **Adiantar para agora** e jogue do começo ao fim, com som, na TV.
+2. Teste os dois vídeos.
+3. Clique em **Resetar progresso da festa**.
+4. Clique em **Voltar para a meia-noite de 01/01/2027** e confira se o bloqueio está ativo. O reset **não** faz isso sozinho.
+5. Clique em **Exportar JSON** e guarde uma cópia.
+6. Desligue a suspensão automática do computador.
+
+O cronômetro usa o relógio do computador: deixe a hora em ajuste automático.
+
+## Bom saber
+
+- As edições ficam no `localStorage`, separado por navegador e por endereço. Para passar para outro computador, use Exportar e Importar JSON (os arquivos de vídeo vão à parte). Não use janela anônima.
+- Se a porta 5173 estiver ocupada, o Vite avisa e para. Feche o outro terminal em vez de trocar a porta, senão as edições não aparecem.
+- Nos enigmas, a maiúscula fora do lugar (`esCuro`, `rItual`) é a letra escondida. Não corrija.
+- O PIN só evita curiosos: quem abrir o código do site consegue ver as respostas.
+
+## Estrutura
+
+```
+src/
+  data/        defaultConfig.ts (todos os dados iniciais) e tipos
+  hooks/       useGame (estado, regras e localStorage) e useNow
+  pages/       GamePage e AdminPage
+  components/  peças do HUD, stages/ (uma tela por etapa) e admin/
+  lib/         áudio, tempo, texto, vídeo e imagem
+```

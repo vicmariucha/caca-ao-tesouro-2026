@@ -1,0 +1,9 @@
+Coloque nesta pasta os dois vídeos, com exatamente estes nomes:
+
+  agente-m.mp4   (transmissão inicial)
+  bianca.mp4     (transmissão da Bianca)
+
+Use MP4 com vídeo H.264 e áudio AAC. Vídeos gravados no iPhone costumam ser
+.MOV em HEVC e podem não abrir no Chrome: converta antes (veja o README).
+
+Depois confira em /admin > Vídeos > "Testar vídeo".

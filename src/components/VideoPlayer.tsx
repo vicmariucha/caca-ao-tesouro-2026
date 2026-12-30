@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState } from 'react';
+import { youtubeEmbed, youtubeId } from '../lib/video';
+import HudPanel from './HudPanel';
+
+interface Props {
+  src: string;
+  label: string;
+  onEnded?: () => void;
+}
+
+export default function VideoPlayer({ src, label, onEnded }: Props) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const youtube = youtubeId(src);
+
+  useEffect(() => {
+    setStarted(false);
+    setFailed(false);
+  }, [src]);
+
+  return (
+    <HudPanel tone={failed ? 'warn' : 'hud'} className="mx-auto w-full max-w-[min(100%,calc(66vh*16/9))] p-2">
+      <div className="relative aspect-video bg-black">
+        {youtube ? (
+          <iframe
+            className="h-full w-full"
+            src={youtubeEmbed(youtube)}
+            title={label}
+            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+            allowFullScreen
+          />
+        ) : failed ? (
+          <div className="grid h-full place-items-center p-8 text-center">
+            <div>
+              <p className="font-code text-[2.4rem] text-amber-300">SINAL NÃO ENCONTRADO</p>
+              <p className="mx-auto mt-3 max-w-[40rem] text-[1.5rem] text-dim">
+                O vídeo não abriu. Confira o arquivo ou o endereço no painel de administração.
+              </p>
+              <button
+                type="button"
+                className="hud-ghost mt-6"
+                onClick={() => {
+                  setFailed(false);
+                  setAttempt(attempt + 1);
+                }}
+              >
+                Tentar de novo
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <video
+              key={`${src}-${attempt}`}
+              ref={ref}
+              className="h-full w-full"
+              src={src}
+              controls={started}
+              playsInline
+              preload="auto"
+              aria-label={label}
+              onPlay={() => setStarted(true)}
+              onEnded={onEnded}
+              onError={() => setFailed(true)}
+            />
+            {!started && (
+              <button
+                type="button"
+                className="absolute inset-0 grid place-items-center bg-ink/55 transition-colors hover:bg-ink/35"
+                onClick={() => void ref.current?.play().catch(() => {})}
+              >
+                <span className="flex flex-col items-center gap-5">
+                  <span className="grid h-[8rem] w-[8rem] animate-attention place-items-center rounded-full border-4 border-hud bg-ink/70">
+                    <svg viewBox="0 0 24 24" className="ml-2 h-[3.6rem] w-[3.6rem] fill-hud" aria-hidden="true">
+                      <path d="M5 3l16 9-16 9z" />
+                    </svg>
+                  </span>
+                  <span className="font-code text-[1.8rem] text-text">Reproduzir transmissão</span>
+                </span>
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </HudPanel>
+  );
+}
