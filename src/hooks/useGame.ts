@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { defaultConfig, defaultProgress } from '../data/defaultConfig';
+import { defaultConfig, defaultProgress, emptyClue } from '../data/defaultConfig';
 import { STAGES, type GameConfig, type GameProgress, type Stage } from '../data/types';
 import { normalize } from '../lib/text';
 import { toBrasiliaIso } from '../lib/time';
@@ -9,9 +9,10 @@ import { toBrasiliaIso } from '../lib/time';
  * Abas do mesmo navegador ficam sincronizadas pelo evento "storage": dá para
  * deixar o jogo na TV e controlar pelo /admin em outra janela.
  */
-const CONFIG_KEY = 'raulinos26.config';
-const PROGRESS_KEY = 'raulinos26.progresso';
-export const CLUE_COUNT = 6;
+const CONFIG_KEY = 'raulino27.config';
+const PROGRESS_KEY = 'raulino27.progresso';
+/** Chave da primeira versão, com as pistas antigas. */
+const OLD_CONFIG_KEY = 'raulinos26.config';
 
 interface GameState {
   config: GameConfig;
@@ -28,15 +29,25 @@ function mergeWith<T>(base: T, raw: unknown): T {
   }
   if (base !== null && typeof base === 'object') {
     const source = (raw !== null && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-    return Object.fromEntries(
-      Object.entries(base).map(([key, value]) => [key, mergeWith(value, source[key])]),
-    ) as T;
+    return Object.fromEntries(Object.entries(base).map(([key, value]) => [key, mergeWith(value, source[key])])) as T;
   }
   return typeof raw === typeof base ? (raw as T) : base;
 }
 
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value || 0));
+
 function cleanConfig(raw: unknown): GameConfig {
   const config = mergeWith(defaultConfig, raw);
+  // As pistas podem ser adicionadas e removidas, então a quantidade vem dos dados salvos.
+  const savedClues = (raw as Partial<GameConfig> | null)?.clues;
+  if (Array.isArray(savedClues) && savedClues.length > 0) {
+    config.clues = savedClues.map((clue) => mergeWith(emptyClue, clue));
+  }
+  if (!/^#[0-9a-f]{6}$/i.test(config.appearance.accent)) {
+    config.appearance.accent = defaultConfig.appearance.accent;
+  }
+  config.appearance.textScale = clamp(config.appearance.textScale, 70, 140);
+  config.sound.volume = clamp(config.sound.volume, 0, 100);
   if (!config.pin.trim()) config.pin = defaultConfig.pin;
   if (Number.isNaN(Date.parse(config.lock.target))) config.lock.target = defaultConfig.lock.target;
   for (const clue of [...config.clues, config.finalClue]) {
@@ -45,16 +56,18 @@ function cleanConfig(raw: unknown): GameConfig {
   return config;
 }
 
-function cleanProgress(raw: unknown): GameProgress {
+function cleanProgress(raw: unknown, clueCount: number): GameProgress {
   const source = (raw ?? {}) as Partial<GameProgress>;
   const progress = mergeWith(defaultProgress, raw);
   const stage = STAGES.includes(progress.stage) ? progress.stage : 'lock';
-  const solved = Math.min(CLUE_COUNT, Math.max(0, Math.floor(progress.solved) || 0));
+  const solved = clamp(Math.floor(progress.solved), 1, clueCount);
   return {
     stage,
-    solved: STAGES.indexOf(stage) > STAGES.indexOf('clues') ? CLUE_COUNT : solved,
+    solved: STAGES.indexOf(stage) > STAGES.indexOf('clues') ? clueCount : solved,
     hints: Array.isArray(source.hints) ? source.hints.filter((n) => Number.isInteger(n)) : [],
     finalFileRevealed: progress.finalFileRevealed,
+    broadcast: progress.broadcast,
+    hintsEnabled: progress.hintsEnabled,
   };
 }
 
@@ -66,9 +79,23 @@ function read(key: string): unknown {
   }
 }
 
+/**
+ * Quem já usava a versão anterior mantém PIN, transcrição, encerramento e
+ * arquivo final. Pistas, senha, título, horário e vídeos seguem os novos padrões.
+ */
+function migrateOldConfig(): unknown {
+  const old = read(OLD_CONFIG_KEY) as Partial<GameConfig> | null;
+  if (!old) return null;
+  const { pin, transcript, finalClue, closing, finalFile } = old;
+  const text = JSON.stringify({ pin, transcript, finalClue, closing, finalFile });
+  return JSON.parse(text.replaceAll('amília Raulinos', 'amília Raulino'));
+}
+
+const initialConfig = cleanConfig(read(CONFIG_KEY) ?? migrateOldConfig());
+
 let state: GameState = {
-  config: cleanConfig(read(CONFIG_KEY)),
-  progress: cleanProgress(read(PROGRESS_KEY)),
+  config: initialConfig,
+  progress: cleanProgress(read(PROGRESS_KEY), initialConfig.clues.length),
   saveError: '',
 };
 
@@ -86,16 +113,18 @@ function save(key: string, value: unknown): string {
 
 window.addEventListener('storage', (event) => {
   if (event.key === CONFIG_KEY || event.key === null) {
-    state = { ...state, config: cleanConfig(read(CONFIG_KEY)) };
+    const config = cleanConfig(read(CONFIG_KEY));
+    state = { ...state, config, progress: cleanProgress(state.progress, config.clues.length) };
   }
   if (event.key === PROGRESS_KEY || event.key === null) {
-    state = { ...state, progress: cleanProgress(read(PROGRESS_KEY)) };
+    state = { ...state, progress: cleanProgress(read(PROGRESS_KEY), state.config.clues.length) };
   }
   emit();
 });
 
 function setConfig(config: GameConfig) {
-  state = { ...state, config, saveError: save(CONFIG_KEY, config) };
+  const progress = cleanProgress(state.progress, config.clues.length);
+  state = { ...state, config, progress, saveError: save(CONFIG_KEY, config) };
   emit();
 }
 
@@ -120,21 +149,23 @@ export const game = {
   startMission() {
     if (state.progress.stage === 'briefing') setProgress({ stage: 'clues' });
   },
-  submitLetter(index: number, letter: string): boolean {
+  /** Confere a letra da próxima pista. Certa, ela abre essa pista na tela. */
+  submitLetter(letter: string): boolean {
     const { stage, solved } = state.progress;
-    if (stage !== 'clues' || index !== solved) return false;
-    const expected = normalize(state.config.clues[index].letter);
+    const next = state.config.clues[solved];
+    if (stage !== 'clues' || !next) return false;
+    const expected = normalize(next.letter);
     if (!expected || normalize(letter) !== expected) return false;
     setProgress({ solved: solved + 1 });
     return true;
   },
   requestHint(index: number) {
-    const { hints } = state.progress;
-    if (!hints.includes(index)) setProgress({ hints: [...hints, index] });
+    const { hints, hintsEnabled } = state.progress;
+    if (hintsEnabled && !hints.includes(index)) setProgress({ hints: [...hints, index] });
   },
   openAnagram() {
     const { stage, solved } = state.progress;
-    if (stage === 'clues' && solved === CLUE_COUNT) setProgress({ stage: 'anagram' });
+    if (stage === 'clues' && solved === state.config.clues.length) setProgress({ stage: 'anagram' });
   },
   checkPassword(guess: string): boolean {
     const expected = normalize(state.config.password);
@@ -146,13 +177,17 @@ export const game = {
     }
   },
   openFinalClue() {
-    if (state.progress.stage === 'bianca') setProgress({ stage: 'final' });
+    if (state.progress.stage !== 'bianca') return;
+    setProgress({ stage: state.config.options.finalStage ? 'final' : 'done' });
   },
   completeMission() {
     if (state.progress.stage === 'final') setProgress({ stage: 'done' });
   },
   revealFinalFile() {
     if (state.progress.stage === 'done') setProgress({ finalFileRevealed: true });
+  },
+  dismissBroadcast() {
+    setProgress({ broadcast: '' });
   },
 };
 
@@ -184,13 +219,19 @@ export const admin = {
     const afterClues = STAGES.indexOf(stage) > STAGES.indexOf('clues');
     setProgress({
       stage,
-      solved: afterClues ? CLUE_COUNT : state.progress.solved,
+      solved: afterClues ? state.config.clues.length : state.progress.solved,
       finalFileRevealed: false,
     });
   },
-  /** Deixa a pista `index` ativa: anteriores resolvidas, seguintes bloqueadas. */
+  /** Abre a pista `index`, com a letra dela e as anteriores já registradas. */
   openClue(index: number) {
-    setProgress({ stage: 'clues', solved: index, finalFileRevealed: false });
+    setProgress({ stage: 'clues', solved: index + 1, finalFileRevealed: false });
+  },
+  setHintsEnabled(enabled: boolean) {
+    setProgress({ hintsEnabled: enabled });
+  },
+  sendBroadcast(text: string) {
+    setProgress({ broadcast: text.trim() });
   },
   resetProgress() {
     setProgress({ ...defaultProgress });

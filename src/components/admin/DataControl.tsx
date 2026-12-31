@@ -11,7 +11,7 @@ export default function DataControl({ config }: { config: GameConfig }) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'caca-ao-tesouro-26.json';
+    link.download = 'missao-raulino.json';
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -61,7 +61,12 @@ export default function DataControl({ config }: { config: GameConfig }) {
         </div>
         {message && <Notice tone={message.tone}>{message.text}</Notice>}
         <div className="max-w-60">
-          <Field label="PIN do painel" secret value={config.pin} onChange={(pin) => admin.update((c) => ({ ...c, pin }))} />
+          <Field
+            label="PIN do painel"
+            secret
+            value={config.pin}
+            onChange={(pin) => admin.update((c) => ({ ...c, pin }))}
+          />
         </div>
         {!config.pin.trim() && <Notice tone="error">Sem PIN, ele volta para 2027 ao recarregar a página.</Notice>}
       </div>

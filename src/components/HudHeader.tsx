@@ -40,7 +40,7 @@ export default function HudHeader({ title, subtitle, stage }: Props) {
     unlockAudio();
     setMuted(!mute);
     setMute(!mute);
-    if (mute) sfx.tick();
+    if (mute) sfx.sonar();
   };
 
   const toggleFullscreen = () => {
@@ -54,7 +54,13 @@ export default function HudHeader({ title, subtitle, stage }: Props) {
         <div className="flex items-center gap-4">
           <SignalBars />
           <p className="text-[1.6rem] leading-none font-bold">
-            {title} <span className="font-medium text-dim">{subtitle}</span>
+            {title ? (
+              <>
+                {title} <span className="font-medium text-dim">{subtitle}</span>
+              </>
+            ) : (
+              subtitle
+            )}
           </p>
         </div>
         <ol className="order-last flex w-full flex-wrap gap-x-4 gap-y-1 font-code text-[1.05rem] xl:order-none xl:w-auto xl:flex-1 xl:justify-center">

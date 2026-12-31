@@ -1,6 +1,6 @@
-# Caça ao Tesouro 26 — Família Raulinos
+# Missão de Ano Novo — Família Raulino
 
-Missão de Ano Novo em grupo, feita para uma TV espelhada. React + Vite + Tailwind CSS + TypeScript.
+Missão em grupo, feita para uma TV espelhada. React + Vite + Tailwind CSS + TypeScript.
 
 ## Como rodar
 
@@ -33,12 +33,22 @@ ffmpeg -i original.mov -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -movflags 
 
 Para conferir: `/admin` > Vídeos > **Testar vídeo**. Também dá para usar um link direto de MP4 ou do YouTube, mas o YouTube depende da internet e mostra o título do vídeo na tela.
 
+No GitHub, cada arquivo pode ter até 100 MB (25 MB se enviado pelo site). Se o `.mp4` não existir, o jogo procura o mesmo nome com `.mov`.
+
+## Publicar no Vercel
+
+O `vercel.json` faz o endereço `/admin` funcionar no site publicado. Depois de enviar os arquivos ao GitHub, o Vercel publica sozinho.
+
+O que você edita no `/admin` fica salvo **só no navegador em que editou**. O computador da festa precisa ter as edições: exporte em **Dados** e importe lá. Para mudar o padrão de todos, edite `src/data/defaultConfig.ts`.
+
 ## Como usar o `/admin`
 
-- **Cronômetro:** muda o horário de liberação (sempre no fuso de Brasília), soma ou tira minutos, libera na hora ou desliga o bloqueio.
-- **Progresso ao vivo:** mostra a etapa atual, pula para qualquer uma, libera uma pista ou reseta a festa.
-- **Vídeos, Pistas, Textos gerais e Arquivo final:** tudo é editável e salvo automaticamente.
-- **Dados e acesso:** exporta, importa, restaura os padrões e troca o PIN.
+- **Ao vivo:** cronômetro, etapa atual, liberar pista, resetar e mandar um recado do Agente M para a tela.
+- **Pistas:** editar, adicionar, duplicar, reordenar e excluir pistas; pista da senha e senha.
+- **Vídeos e final:** vídeos, última transmissão (pode ser desligada), encerramento e arquivo final.
+- **Textos:** nome da família, transcrição e todos os botões e avisos das telas.
+- **Aparência e som:** cor, tamanho dos textos, efeitos, volume e teste de cada som.
+- **Dados:** exportar, importar, restaurar os padrões e trocar o PIN.
 
 Respostas, enigmas e locais ficam borrados até você clicar em **Mostrar respostas** ou no próprio campo.
 
@@ -61,7 +71,7 @@ O cronômetro usa o relógio do computador: deixe a hora em ajuste automático.
 
 - As edições ficam no `localStorage`, separado por navegador e por endereço. Para passar para outro computador, use Exportar e Importar JSON (os arquivos de vídeo vão à parte). Não use janela anônima.
 - Se a porta 5173 estiver ocupada, o Vite avisa e para. Feche o outro terminal em vez de trocar a porta, senão as edições não aparecem.
-- Nos enigmas, a maiúscula fora do lugar (`esCuro`, `rItual`) é a letra escondida. Não corrija.
+- Nos enigmas, a letra entre colchetes (`es[c]ondem`) aparece em vermelho, sem os colchetes.
 - O PIN só evita curiosos: quem abrir o código do site consegue ver as respostas.
 
 ## Estrutura

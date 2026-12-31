@@ -5,10 +5,12 @@ interface Props {
   confirmLabel: string;
   onConfirm: () => void;
   className?: string;
+  /** Age já no primeiro clique. */
+  skipConfirm?: boolean;
 }
 
 /** Botão que só age no segundo clique e desarma sozinho depois de 4 segundos. */
-export default function ConfirmButton({ label, confirmLabel, onConfirm, className }: Props) {
+export default function ConfirmButton({ label, confirmLabel, onConfirm, className, skipConfirm = false }: Props) {
   const [armed, setArmed] = useState(false);
 
   useEffect(() => {
@@ -22,8 +24,12 @@ export default function ConfirmButton({ label, confirmLabel, onConfirm, classNam
       type="button"
       className={className}
       onClick={() => {
-        if (armed) onConfirm();
-        setArmed(!armed);
+        if (armed || skipConfirm) {
+          setArmed(false);
+          onConfirm();
+        } else {
+          setArmed(true);
+        }
       }}
     >
       {armed ? confirmLabel : label}

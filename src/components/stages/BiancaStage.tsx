@@ -13,23 +13,23 @@ export default function BiancaStage({ config }: { config: GameConfig }) {
     <div className="mx-auto w-full max-w-[86rem] flex-1 px-6 py-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-[2.6rem] leading-none font-bold">
-          <DecryptText text="Transmissão da Bianca" />
+          <DecryptText text={config.labels.biancaTitle} />
         </h1>
         <Badge tone="radar">STATUS: DECIFRADO</Badge>
       </div>
 
-      <VideoPlayer src={config.videos.bianca} label="Transmissão da Bianca" onEnded={() => setEnded(true)} />
+      <VideoPlayer src={config.videos.bianca} label={config.labels.biancaTitle} onEnded={() => setEnded(true)} />
 
       <div className="mt-6 text-center">
         <button
           type="button"
           className={`hud-button ${ended ? 'animate-attention' : ''}`}
           onClick={() => {
-            sfx.support();
+            if (config.options.finalStage) sfx.transmission();
             game.openFinalClue();
           }}
         >
-          Abrir última transmissão
+          {config.options.finalStage ? config.labels.biancaButton : config.labels.doneButton}
         </button>
       </div>
     </div>

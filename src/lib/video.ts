@@ -9,6 +9,14 @@ export function youtubeId(url: string): string | null {
 export const youtubeEmbed = (id: string) =>
   `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`;
 
+/** "/videos/x.mp4" <-> "/videos/x.mov", só para arquivos do próprio site. */
+export function alternativeSource(src: string): string | null {
+  if (!src.startsWith('/')) return null;
+  if (/\.mp4$/i.test(src)) return src.replace(/\.mp4$/i, '.mov');
+  if (/\.mov$/i.test(src)) return src.replace(/\.mov$/i, '.mp4');
+  return null;
+}
+
 /** Tenta abrir o vídeo e devolve a duração em segundos. Rejeita se não tocar. */
 export function probeVideo(src: string): Promise<number> {
   return new Promise((resolve, reject) => {

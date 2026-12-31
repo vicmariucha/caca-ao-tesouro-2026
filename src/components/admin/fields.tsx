@@ -60,6 +60,66 @@ export function Field({ label, value, onChange, rows = 1, secret = false, help, 
   );
 }
 
+export function Toggle({
+  label,
+  help,
+  checked,
+  onChange,
+}: {
+  label: string;
+  help?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3">
+      <input
+        type="checkbox"
+        className="mt-1 h-5 w-5 shrink-0 accent-hud"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span>
+        <span className="block text-[1.1rem] leading-snug font-semibold">{label}</span>
+        {help && <span className="block text-[0.95rem] text-dim">{help}</span>}
+      </span>
+    </label>
+  );
+}
+
+export function Slider({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-[1.05rem] font-semibold">
+        {label}: {value}%
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={5}
+        value={value}
+        className="w-full accent-hud"
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
+    </div>
+  );
+}
+
 const BIG_IMAGE_KB = 700;
 
 export function ImageField({

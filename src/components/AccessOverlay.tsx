@@ -1,7 +1,9 @@
+import { useGame } from '../hooks/useGame';
 import DecryptText from './DecryptText';
 
 /** Aviso em tela cheia de "Acesso concedido", com a letra registrada em destaque. */
 export default function AccessOverlay({ letter, message }: { letter?: string; message: string }) {
+  const { labels } = useGame().config;
   return (
     <div role="status" className="fixed inset-0 z-50 grid place-items-center bg-ink/92 backdrop-blur-sm">
       <div className="text-center">
@@ -11,7 +13,7 @@ export default function AccessOverlay({ letter, message }: { letter?: string; me
           </p>
         )}
         <p className="font-code text-[4.2rem] leading-tight text-emerald-300">
-          <DecryptText text="ACESSO CONCEDIDO" duration={600} />
+          <DecryptText text={labels.granted} duration={600} />
         </p>
         <p className="mt-3 text-[2rem] text-text">{message}</p>
       </div>

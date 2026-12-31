@@ -10,7 +10,7 @@ import HudPanel from '../HudPanel';
 
 const COLORS = ['#00e5ff', '#10b981', '#f59e0b', '#ffffff'];
 
-/** Rajadas dos dois lados da tela por alguns segundos. */
+/** Confetes dos dois lados da tela e fogos de artifício por alguns segundos. */
 function celebrate(seconds: number) {
   const end = Date.now() + seconds * 1000;
   const burst = () => {
@@ -29,8 +29,13 @@ function celebrate(seconds: number) {
   };
   burst();
   const timer = window.setInterval(() => (Date.now() < end ? burst() : window.clearInterval(timer)), 450);
+  const fireworks = window.setInterval(() => {
+    if (Date.now() < end) sfx.firework();
+    else window.clearInterval(fireworks);
+  }, 1300);
   return () => {
     window.clearInterval(timer);
+    window.clearInterval(fireworks);
     confetti.reset();
   };
 }
@@ -40,7 +45,7 @@ export default function DoneStage({ config, progress }: { config: GameConfig; pr
   const { text, image } = config.finalFile;
 
   useEffect(() => {
-    sfx.unlock();
+    sfx.fanfare();
     return celebrate(6);
   }, [revealed]);
 
@@ -60,8 +65,8 @@ export default function DoneStage({ config, progress }: { config: GameConfig; pr
         <>
           <HudPanel key="fim" tone="radar" className="p-8 text-center lg:p-12">
             <Badge tone="radar">STATUS: MISSÃO CUMPRIDA</Badge>
-            <p className="mt-6 font-code text-[clamp(7rem,19vw,20rem)] leading-[0.95] text-hud [text-shadow:0_0_4rem_rgb(0_229_255/0.5)]">
-              <DecryptText text="2027" duration={1500} />
+            <p className="mt-6 font-code text-[clamp(7rem,19vw,20rem)] leading-[0.95] text-hud [text-shadow:0_0_4rem_color-mix(in_srgb,var(--color-hud)_50%,transparent)]">
+              <DecryptText text={config.labels.doneHeadline} duration={1500} />
             </p>
             <p className="mx-auto mt-6 max-w-[46ch] text-[2.1rem] leading-snug font-semibold whitespace-pre-line">
               {config.closing}
@@ -71,7 +76,8 @@ export default function DoneStage({ config, progress }: { config: GameConfig; pr
             <div className="mt-8 text-center">
               <ConfirmButton
                 className="hud-ghost"
-                label="Revelar arquivo final no telão"
+                label={config.labels.revealButton}
+                skipConfirm={!config.options.doubleConfirm}
                 confirmLabel="Tem certeza? Cliquem de novo"
                 onConfirm={game.revealFinalFile}
               />

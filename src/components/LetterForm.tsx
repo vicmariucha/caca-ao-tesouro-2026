@@ -1,17 +1,27 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useGame } from '../hooks/useGame';
 import { sfx } from '../lib/audio';
 
-/** Campo de uma letra. `onSubmit` devolve true quando a letra está certa. */
-export default function LetterForm({ onSubmit }: { onSubmit: (letter: string) => boolean }) {
+/** Campo da letra da próxima pista. `onSubmit` devolve true quando a letra está certa. */
+interface Props {
+  clueNumber: number;
+  onSubmit: (letter: string) => boolean;
+}
+
+export default function LetterForm({ clueNumber, onSubmit }: Props) {
+  const { config, progress } = useGame();
+  const { labels } = config;
+  const { hints, broadcast } = progress;
   const [letter, setLetter] = useState('');
   const [errors, setErrors] = useState(0);
   const [showError, setShowError] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   // A cada erro o campo é recriado (para repetir a animação) e recebe o foco de novo.
+  // O mesmo vale depois de pedir uma dica ou fechar uma mensagem ao vivo.
   useEffect(() => {
     input.current?.focus({ preventScroll: true });
-  }, [errors]);
+  }, [errors, hints.length, broadcast]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -26,7 +36,7 @@ export default function LetterForm({ onSubmit }: { onSubmit: (letter: string) =>
   return (
     <form onSubmit={submit}>
       <label htmlFor="letra" className="mb-2 block text-[1.5rem] font-semibold">
-        Letra encontrada
+        {labels.letterLabel} na pista {clueNumber}
       </label>
       <div className="flex flex-wrap items-center gap-5">
         <input
@@ -47,10 +57,10 @@ export default function LetterForm({ onSubmit }: { onSubmit: (letter: string) =>
           }}
         />
         <button type="submit" className="hud-button" disabled={!letter}>
-          Registrar letra
+          {labels.letterButton}
         </button>
         <p role="alert" className="font-code text-[1.5rem] text-red-300">
-          {showError && 'ACESSO NEGADO // LETRA NÃO CONFERE'}
+          {showError && labels.letterDenied}
         </p>
       </div>
     </form>

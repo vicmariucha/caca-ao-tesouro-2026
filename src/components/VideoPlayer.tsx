@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { youtubeEmbed, youtubeId } from '../lib/video';
+import { alternativeSource, youtubeEmbed, youtubeId } from '../lib/video';
 import HudPanel from './HudPanel';
 
 interface Props {
@@ -13,11 +13,16 @@ export default function VideoPlayer({ src, label, onEnded }: Props) {
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  /** Mesmo vídeo com a outra extensão (.mp4/.mov), usado se o primeiro não abrir. */
+  const [useAlternative, setUseAlternative] = useState(false);
   const youtube = youtubeId(src);
+  const alternative = alternativeSource(src);
+  const activeSrc = useAlternative && alternative ? alternative : src;
 
   useEffect(() => {
     setStarted(false);
     setFailed(false);
+    setUseAlternative(false);
   }, [src]);
 
   return (
@@ -43,6 +48,7 @@ export default function VideoPlayer({ src, label, onEnded }: Props) {
                 className="hud-ghost mt-6"
                 onClick={() => {
                   setFailed(false);
+                  setUseAlternative(false);
                   setAttempt(attempt + 1);
                 }}
               >
@@ -53,17 +59,20 @@ export default function VideoPlayer({ src, label, onEnded }: Props) {
         ) : (
           <>
             <video
-              key={`${src}-${attempt}`}
+              key={`${activeSrc}-${attempt}`}
               ref={ref}
               className="h-full w-full"
-              src={src}
+              src={activeSrc}
               controls={started}
               playsInline
               preload="auto"
               aria-label={label}
               onPlay={() => setStarted(true)}
               onEnded={onEnded}
-              onError={() => setFailed(true)}
+              onError={() => {
+                if (alternative && !useAlternative) setUseAlternative(true);
+                else setFailed(true);
+              }}
             />
             {!started && (
               <button

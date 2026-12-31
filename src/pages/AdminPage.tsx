@@ -1,13 +1,20 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import ContentEditor from '../components/admin/ContentEditor';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import BroadcastControl from '../components/admin/BroadcastControl';
+import { CluesCard, EndingCard, PasswordCard, TextsCard, VideosCard } from '../components/admin/ContentEditor';
 import DataControl from '../components/admin/DataControl';
 import { Notice, ShowSecrets } from '../components/admin/fields';
-import ProgressControl from '../components/admin/ProgressControl';
+import LabelsEditor from '../components/admin/LabelsEditor';
+import ProgressControl, { HintsControl } from '../components/admin/ProgressControl';
+import { AppearanceCard, SoundCard } from '../components/admin/StyleControl';
 import TimerControl from '../components/admin/TimerControl';
 import HudPanel from '../components/HudPanel';
 import { useGame } from '../hooks/useGame';
 
 const SESSION_KEY = 'raulinos26.admin';
+const TABS = ['Ao vivo', 'Pistas', 'Vídeos e final', 'Textos', 'Aparência e som', 'Dados'] as const;
+type Tab = (typeof TABS)[number];
+
+const Column = ({ children }: { children: ReactNode }) => <div className="grid content-start gap-5">{children}</div>;
 
 function PinGate({ pin, onEnter }: { pin: string; onEnter: () => void }) {
   const [value, setValue] = useState('');
@@ -59,6 +66,7 @@ export default function AdminPage() {
   const { config, progress, saveError } = useGame();
   const [allowed, setAllowed] = useState(() => sessionStorage.getItem(SESSION_KEY) === '1');
   const [showSecrets, setShowSecrets] = useState(false);
+  const [tab, setTab] = useState<Tab>('Ao vivo');
 
   useEffect(() => {
     document.title = 'Painel de administração';
@@ -103,22 +111,73 @@ export default function AdminPage() {
             Sair
           </button>
         </div>
+        <nav aria-label="Seções" className="mx-auto mt-3 flex max-w-[96rem] flex-wrap gap-2">
+          {TABS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-current={name === tab ? 'page' : undefined}
+              className={`admin-button ${name === tab ? 'is-active' : ''}`}
+              onClick={() => setTab(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </nav>
       </header>
       <main className="mx-auto grid max-w-[96rem] gap-5 px-5 py-6 lg:grid-cols-2">
         <div className="grid gap-3 lg:col-span-2">
           <Notice tone="warn">
-            Esta página tem spoilers. Não abra na TV espelhada. Tudo é salvo sozinho neste navegador.
+            Esta página tem spoilers. Não abra na TV espelhada. Tudo é salvo sozinho, mas só neste navegador: para usar
+            em outro computador, exporte em Dados e importe lá.
           </Notice>
           {saveError && <Notice tone="error">{saveError}</Notice>}
         </div>
-        <div className="grid content-start gap-5">
-          <TimerControl config={config} />
-          <ProgressControl progress={progress} />
-          <DataControl config={config} />
-        </div>
-        <div className="grid content-start gap-5">
-          <ContentEditor config={config} />
-        </div>
+        {tab === 'Ao vivo' && (
+          <>
+            <Column>
+              <HintsControl progress={progress} />
+              <TimerControl config={config} />
+            </Column>
+            <Column>
+              <ProgressControl progress={progress} clueCount={config.clues.length} />
+              <BroadcastControl broadcast={progress.broadcast} />
+            </Column>
+          </>
+        )}
+        {tab === 'Pistas' && (
+          <>
+            <CluesCard config={config} />
+            <Column>
+              <PasswordCard config={config} />
+            </Column>
+          </>
+        )}
+        {tab === 'Vídeos e final' && (
+          <>
+            <Column>
+              <VideosCard config={config} />
+            </Column>
+            <EndingCard config={config} />
+          </>
+        )}
+        {tab === 'Textos' && (
+          <>
+            <Column>
+              <TextsCard config={config} />
+            </Column>
+            <LabelsEditor config={config} />
+          </>
+        )}
+        {tab === 'Aparência e som' && (
+          <>
+            <AppearanceCard config={config} />
+            <Column>
+              <SoundCard config={config} />
+            </Column>
+          </>
+        )}
+        {tab === 'Dados' && <DataControl config={config} />}
       </main>
     </ShowSecrets.Provider>
   );

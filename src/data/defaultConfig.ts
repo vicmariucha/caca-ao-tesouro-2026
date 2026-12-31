@@ -1,17 +1,19 @@
-import type { GameConfig, GameProgress } from './types';
+import type { Clue, GameConfig, GameProgress } from './types';
+
+export const emptyClue: Clue = { type: 'Geral', letter: '', location: '', text: '', hint: '', image: '' };
 
 /**
  * Todos os dados iniciais da missão.
  * As edições feitas no /admin ficam no localStorage e têm prioridade sobre
- * este arquivo até alguém clicar em "Restaurar Padrões".
+ * este arquivo até alguém clicar em "Restaurar padrões".
  *
- * Atenção: a letra maiúscula fora do lugar em cada enigma (ex.: "esCuro") é
- * proposital. Ela é a letra escondida da pista.
+ * Nos enigmas, o trecho entre colchetes ("[a]cordo") aparece em vermelho,
+ * sem os colchetes. É a letra escondida da pista.
  */
 export const defaultConfig: GameConfig = {
   pin: '2027',
-  title: 'Caça ao Tesouro 26',
-  subtitle: 'Família Raulinos',
+  title: '',
+  subtitle: 'Família Raulino',
   location: 'Sorocaba — Vale do Lago, Bloco M17',
   originCode: 'VALE DO LAGO // BLOCO M17',
 
@@ -32,57 +34,62 @@ export const defaultConfig: GameConfig = {
     {
       type: 'Geral',
       letter: 'A',
-      location: 'Lareira (entre as lenhas)',
-      text: 'Enquanto durmo, sou frio e silencioso. Quando Acordo, danço, ilumino e aqueço. Procurem entre aqueles que me dão vida.',
+      location: 'Entregue pelo Agente M. Resposta: lareira',
+      text: 'Enquanto durmo, sou frio e silencioso. Quando [a]cordo, danço, ilumino e aqueço. Procurem entre aqueles que me dão vida.',
       hint: 'Lembra de algo que precisa de lenha para funcionar?',
       image: '',
     },
     {
-      type: 'Familiar',
+      type: 'Geral',
       letter: 'C',
-      location: 'Despensa ou armário da cozinha (atrás do pacote de arroz)',
-      text: 'Existem labirintos que se repetem em espelhos distantes. Duas equipes aguardavam no mesmo nome, mas sob tetos diferentes, enquanto a voz que sabia a verdade silenciava no esCuro. Hoje, o encontro finalmente acontece onde a base da mesa descansa seca, aguardando o fogo.',
-      hint: 'Se quiserem achar sem atravessar Sorocaba, confiram onde ficam os grãos secos na cozinha.',
+      location: 'Escondida na lareira. Resposta: plaquinha da cozinha',
+      text: 'Em uma língua que não é a nossa, um desejo de proteção repousa sobre este lar. Mas a verdadeira revelação não está nas palavras, e sim naquilo que elas es[c]ondem.',
+      hint: 'Procurem na cozinha uma plaquinha com uma frase em outro idioma.',
       image: '',
     },
     {
       type: 'Geral',
       letter: 'N',
-      location: 'Boneco de Dinossauro na área da piscina',
-      text: 'Não perteNço a este tempo, embora tenha nascido nele. Minha existência é uma imitação, e minha verdadeira forma permanece desconhecida.',
+      location: 'Escondida na plaquinha da cozinha. Resposta: dinossauro perto da piscina',
+      text: 'Não perte[n]ço a este tempo, embora tenha nascido nele. Minha existência é uma imitação, e minha verdadeira forma permanece desconhecida.',
       hint: 'Ele é bem antigo… e hoje vigia a área da piscina.',
       image: '',
     },
     {
-      type: 'Familiar',
+      type: 'Geral',
       letter: 'A',
-      location: 'Embaixo da escada (pa cá pa lá)',
-      text: 'Um guia improviso já nos provou que a convicção vale mais do que a geografia. Entre opostos repetidos sem descanso, ninguém soube para onde ir, e mesmo assim a história ficou para sempre. Esqueçam a esquerda e a direita: olhem sob a estrutura que une dois Andares.',
-      hint: 'Pra cá, pra lá… e bem embaixo de quem liga o térreo ao segundo andar.',
+      location: 'Escondida no dinossauro perto da piscina. Resposta: pia do banheiro principal',
+      text: 'Acima de mim, tudo se renova. [A]baixo de mim, tudo segue seu caminho. Entre esses dois mundos, um segredo repousa.',
+      hint: 'Pensem na água: por cima ela chega limpa, por baixo vai embora pelo cano. Em qual cômodo?',
       image: '',
     },
     {
       type: 'Geral',
       letter: 'I',
-      location: 'Churrasqueira',
-      text: 'Sou palco de um rItual tão antigo quanto a própria civilização. Nele, a paciência é recompensada e o tempo determina o resultado. Meu trabalho termina quando a espera se transforma em celebração.',
+      location: 'Escondida na pia do banheiro principal. Resposta: churrasqueira',
+      text: 'Sou palco de um r[i]tual tão antigo quanto a própria civilização. Nele, a paciência é recompensada e o tempo determina o resultado. Meu trabalho termina quando a espera se transforma em celebração.',
       hint: 'Onde o fogo trabalha devagar nos domingos em família.',
       image: '',
     },
     {
-      type: 'Familiar',
+      type: 'Geral',
       letter: 'B',
-      location: 'Mesa da sala de jantar (onde a família ora antes das refeições)',
-      text: 'Muito antes de caminhar sobre duas rodas, um pequeno gesto elevou ao alto a primeira gratidão desta casa. Com um frasco erguido aos céus, nasceu uma Benção que virou história.',
-      hint: 'Onde a família se reúne para agradecer antes de comer.',
+      location: 'Escondida na churrasqueira. Resposta: escudo do Capitão América',
+      text: 'Antes de ser forte, fui considerado fraco. Não foi minha força [b]ruta que me tornou digno, mas meus princípios.',
+      hint: 'Um soldado franzino que virou super-herói. O que ele carrega no braço?',
       image: '',
     },
   ],
 
-  password: 'BIANCA',
+  passwordClue: {
+    text: 'O código esconde um nome.\nNOME + 27',
+    hint: 'Reorganizem as seis letras até formar um nome. Depois completem com o número 27.',
+    location: 'Escondida no escudo do Capitão América',
+  },
+  password: 'BIANCA27',
 
   finalClue: {
-    type: 'Familiar',
+    type: 'Geral',
     letter: '',
     location: 'Chave da moto no fundo da piscina -> Baú da moto (revelação dos gêmeos)',
     text: `Raulinos... ainda não acabou. Existe mais um segredo a ser descoberto.
@@ -97,14 +104,66 @@ Para libertá-lo, procurem nas profundezas onde o céu se reflete, mas as estrel
     'Raulinos e agregados, a mensagem foi decifrada e a missão está completa. Mais uma vez, vocês provaram que juntos são capazes do impossível. A chegada de 2027 está autorizada. Feliz Ano Novo!',
 
   finalFile: {
-    text: 'São dois! A família Raulinos vai crescer em dobro: vêm aí os gêmeos.',
+    text: 'São dois! A família Raulino vai crescer em dobro: vêm aí os gêmeos.',
     image: '',
+  },
+
+  labels: {
+    classification: 'CLASSIFICAÇÃO: ULTRASSECRETO',
+    lockStatus: 'PROTOCOLO DE BLOQUEIO ATIVO // LIBERAÇÃO AGENDADA',
+    unlocked: 'TRANSMISSÃO LIBERADA',
+    openButton: 'Acessar transmissão do Agente M',
+    briefingTitle: 'Transmissão do Agente M',
+    startButton: 'Iniciar missão',
+    slotsTitle: 'Código interceptado',
+    letterLabel: 'Letra encontrada',
+    letterButton: 'Registrar letra',
+    letterDenied: 'ACESSO NEGADO // LETRA NÃO CONFERE',
+    hintButton: 'Solicitar apoio do Agente M',
+    hintTitle: 'Apoio do Agente M',
+    granted: 'ACESSO CONCEDIDO',
+    allSolved: 'Código completo. Encontrem a última pista na casa.',
+    anagramOpenButton: 'Encontramos a última pista',
+    anagramTitle: 'Decifragem final',
+    passwordPrompt: 'Sigam a última pista e montem a senha.',
+    passwordButton: 'Validar senha',
+    passwordDenied: 'ACESSO NEGADO // COMBINAÇÃO INVÁLIDA',
+    biancaTitle: 'Transmissão da Bianca',
+    biancaButton: 'Abrir última transmissão',
+    finalTitle: 'Última transmissão',
+    doneButton: 'Confirmar missão cumprida',
+    doneHeadline: '2027',
+    revealButton: 'Revelar arquivo final no telão',
+  },
+
+  options: {
+    highlightLetters: true,
+    showCategory: false,
+    typingEffect: true,
+    showTranscript: true,
+    showPasswordClue: false,
+    finalStage: true,
+    doubleConfirm: true,
+    scanlines: true,
+  },
+
+  appearance: {
+    accent: '#00e5ff',
+    textScale: 100,
+  },
+
+  sound: {
+    volume: 80,
+    ambient: true,
+    typing: true,
   },
 };
 
 export const defaultProgress: GameProgress = {
   stage: 'lock',
-  solved: 0,
+  solved: 1,
+  hintsEnabled: false,
   hints: [],
   finalFileRevealed: false,
+  broadcast: '',
 };

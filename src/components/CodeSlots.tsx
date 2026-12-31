@@ -1,12 +1,14 @@
 import type { Clue } from '../data/types';
+import { useGame } from '../hooks/useGame';
 
-/** HUD fixo com os seis espaços do Código Interceptado. */
+/** HUD fixo com um espaço para cada letra do código. */
 export default function CodeSlots({ clues, solved }: { clues: Clue[]; solved: number }) {
+  const { labels } = useGame().config;
   return (
     <div className="sticky top-0 z-30 border-b border-hud/25 bg-ink/90 px-6 py-3 backdrop-blur lg:px-10">
       <div className="mx-auto flex max-w-[92rem] flex-wrap items-center justify-center gap-x-10 gap-y-2">
-        <p className="font-code text-[1.35rem] text-dim">Código interceptado</p>
-        <ol className="flex gap-3">
+        <p className="font-code text-[1.35rem] text-dim">{labels.slotsTitle}</p>
+        <ol className="flex flex-wrap justify-center gap-3">
           {clues.map((clue, i) => {
             const found = i < solved;
             const active = i === solved;
