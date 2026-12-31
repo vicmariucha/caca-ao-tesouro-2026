@@ -10,8 +10,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { unlockAudio } from './lib/audio';
+import { startSync } from './lib/sync';
 import AdminPage from './pages/AdminPage';
 import GamePage from './pages/GamePage';
+
+startSync();
 
 window.addEventListener('pointerdown', unlockAudio);
 window.addEventListener('keydown', unlockAudio);

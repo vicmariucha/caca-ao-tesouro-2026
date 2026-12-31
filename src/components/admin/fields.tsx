@@ -1,5 +1,7 @@
 import { createContext, useContext, useId, useState, type ReactNode } from 'react';
+import { LOCAL_IMAGE } from '../../hooks/useGame';
 import { fileToDataUrl, sizeInKb } from '../../lib/image';
+import { useSyncStatus } from '../../lib/sync';
 
 /** false = campos com respostas e locais aparecem borrados. */
 export const ShowSecrets = createContext(false);
@@ -137,6 +139,7 @@ export function ImageField({
   const show = useContext(ShowSecrets);
   const [error, setError] = useState('');
   const uploaded = value.startsWith('data:');
+  const isRemote = useSyncStatus().room?.role === 'remote';
   const kb = sizeInKb(value);
 
   const upload = async (file: File | undefined) => {
@@ -151,7 +154,11 @@ export function ImageField({
 
   return (
     <div className="grid gap-2">
-      {uploaded ? (
+      {value === LOCAL_IMAGE ? (
+        <p className="text-[1.05rem] font-semibold">
+          {label}: <span className="font-normal text-dim">imagem guardada no computador</span>
+        </p>
+      ) : uploaded ? (
         <p className="text-[1.05rem] font-semibold">
           {label}: <span className="font-normal text-dim">imagem enviada ({kb} KB)</span>
         </p>
@@ -159,25 +166,29 @@ export function ImageField({
         <Field label={`${label} (URL, opcional)`} value={value} onChange={onChange} />
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={id} className="admin-button cursor-pointer focus-within:outline-2">
-          Enviar imagem
-          <input
-            id={id}
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            onChange={(event) => {
-              void upload(event.target.files?.[0]);
-              event.target.value = '';
-            }}
-          />
-        </label>
+        {isRemote ? (
+          <p className="text-[0.95rem] text-dim">Para enviar um arquivo, use o computador. Aqui, só por URL.</p>
+        ) : (
+          <label htmlFor={id} className="admin-button cursor-pointer focus-within:outline-2">
+            Enviar imagem
+            <input
+              id={id}
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(event) => {
+                void upload(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+            />
+          </label>
+        )}
         {value && (
           <button type="button" className="admin-button is-danger" onClick={() => onChange('')}>
             Remover imagem
           </button>
         )}
-        {value && (
+        {value && value !== LOCAL_IMAGE && (
           <img
             src={value}
             alt="Prévia"

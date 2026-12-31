@@ -20,7 +20,7 @@ export default function BroadcastControl({ broadcast }: { broadcast: string }) {
           rows={3}
           value={text}
           onChange={setText}
-          help="Funciona com o jogo aberto em outra janela deste mesmo navegador."
+          help="Aparece no jogo aberto neste navegador ou no computador conectado."
         />
         <div className="flex flex-wrap gap-2">
           {READY_MADE.map((message) => (

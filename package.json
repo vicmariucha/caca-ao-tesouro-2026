@@ -16,6 +16,7 @@
     "@fontsource/rajdhani": "^5.1.0",
     "@fontsource/share-tech-mono": "^5.1.0",
     "canvas-confetti": "^1.9.3",
+    "mqtt": "^5.18.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.0"

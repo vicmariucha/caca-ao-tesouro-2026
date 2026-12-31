@@ -6,6 +6,7 @@ import { Notice, ShowSecrets } from '../components/admin/fields';
 import LabelsEditor from '../components/admin/LabelsEditor';
 import ProgressControl, { HintsControl } from '../components/admin/ProgressControl';
 import { AppearanceCard, SoundCard } from '../components/admin/StyleControl';
+import RemoteControl from '../components/admin/RemoteControl';
 import TimerControl from '../components/admin/TimerControl';
 import HudPanel from '../components/HudPanel';
 import { useGame } from '../hooks/useGame';
@@ -33,7 +34,7 @@ function PinGate({ pin, onEnter }: { pin: string; onEnter: () => void }) {
   return (
     <main className="grid min-h-screen place-items-center p-6">
       <HudPanel tone={wrong ? 'alert' : 'hud'} className="w-full max-w-[28rem] p-8">
-        <form onSubmit={submit} className="grid gap-4">
+        <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <h1 className="text-[2rem] leading-none font-bold">Acesso restrito</h1>
           <label htmlFor="pin" className="text-[1.2rem] font-semibold">
             PIN
@@ -43,7 +44,7 @@ function PinGate({ pin, onEnter }: { pin: string; onEnter: () => void }) {
             type="password"
             autoFocus
             autoComplete="off"
-            className="hud-input px-4 py-2 text-[1.8rem] tracking-[0.3em]"
+            className="hud-input w-full min-w-0 px-4 py-2 text-[1.8rem] tracking-[0.3em]"
             value={value}
             onChange={(event) => {
               setValue(event.target.value);
@@ -86,7 +87,7 @@ export default function AdminPage() {
 
   return (
     <ShowSecrets.Provider value={showSecrets}>
-      <header className="sticky top-0 z-20 border-b border-hud/25 bg-ink/95 px-5 py-3">
+      <header className="top-0 z-20 lg:sticky border-b border-hud/25 bg-ink/95 px-5 py-3">
         <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-3">
           <h1 className="mr-auto text-[1.8rem] leading-none font-bold">Painel de administração</h1>
           <button
@@ -128,13 +129,16 @@ export default function AdminPage() {
       <main className="mx-auto grid max-w-[96rem] gap-5 px-5 py-6 lg:grid-cols-2">
         <div className="grid gap-3 lg:col-span-2">
           <Notice tone="warn">
-            Esta página tem spoilers. Não abra na TV espelhada. Tudo é salvo sozinho, mas só neste navegador: para usar
-            em outro computador, exporte em Dados e importe lá.
+            Esta página tem spoilers. Não abra na TV espelhada. Tudo é salvo sozinho neste navegador. Para mudar o jogo
+            a partir do celular, use o Controle pelo celular em Ao vivo.
           </Notice>
           {saveError && <Notice tone="error">{saveError}</Notice>}
         </div>
         {tab === 'Ao vivo' && (
           <>
+            <div className="lg:col-span-2">
+              <RemoteControl />
+            </div>
             <Column>
               <HintsControl progress={progress} />
               <TimerControl config={config} />

@@ -9,6 +9,9 @@ import { toBrasiliaIso } from '../lib/time';
  * Abas do mesmo navegador ficam sincronizadas pelo evento "storage": dá para
  * deixar o jogo na TV e controlar pelo /admin em outra janela.
  */
+/** Marca de uma imagem enviada que ficou só no computador da festa. */
+export const LOCAL_IMAGE = 'imagem-guardada-no-computador';
+
 const CONFIG_KEY = 'raulino27.config';
 const PROGRESS_KEY = 'raulino27.progresso';
 /** Chave da primeira versão, com as pistas antigas. */
@@ -143,6 +146,49 @@ const isPast = (config: GameConfig) => Date.now() >= Date.parse(config.lock.targ
 export const isUnlocked = (config: GameConfig, now: number) =>
   !config.lock.enabled || now >= Date.parse(config.lock.target);
 
+/** Acesso ao estado fora do React (sincronização com o celular). */
+export const getState = () => state;
+export function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Troca o aviso de "imagem no computador" pela imagem que já estava aqui, na mesma posição. */
+function keepImages(incoming: unknown, current: unknown, missing: string): unknown {
+  if (incoming === LOCAL_IMAGE) return typeof current === 'string' && current.startsWith('data:') ? current : missing;
+  if (Array.isArray(incoming)) return incoming.map((item, i) => keepImages(item, (current as unknown[])?.[i], missing));
+  if (incoming !== null && typeof incoming === 'object') {
+    return Object.fromEntries(
+      Object.entries(incoming).map(([key, item]) => [
+        key,
+        keepImages(item, (current as Record<string, unknown> | undefined)?.[key], missing),
+      ]),
+    );
+  }
+  return incoming;
+}
+
+/**
+ * Aplica dados que chegaram do outro aparelho. `missingImage` é o que fica no
+ * lugar de uma imagem que não está aqui.
+ */
+export function applyRemote(
+  config: Partial<GameConfig> | undefined,
+  progress: Partial<GameProgress> | undefined,
+  missingImage: string,
+) {
+  if (config) {
+    const merged = keepImages({ ...state.config, ...config }, state.config, missingImage);
+    if (JSON.stringify(merged) !== JSON.stringify(state.config)) setConfig(cleanConfig(merged));
+  }
+  if (progress) {
+    const merged = cleanProgress({ ...state.progress, ...progress }, state.config.clues.length);
+    if (JSON.stringify(merged) !== JSON.stringify(state.progress)) setProgress(merged);
+  }
+}
+
 /** Ações dos jogadores. Cada uma confere a etapa atual: ninguém pula a fila. */
 export const game = {
   openTransmission() {
@@ -243,11 +289,5 @@ export const admin = {
 };
 
 export function useGame(): GameState {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => state,
-  );
+  return useSyncExternalStore(subscribe, getState);
 }

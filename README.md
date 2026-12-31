@@ -39,7 +39,7 @@ No GitHub, cada arquivo pode ter até 100 MB (25 MB se enviado pelo site). Se o 
 
 O build cria a página `/admin` e o `vercel.json` redireciona os demais endereços para o jogo. Depois de enviar os arquivos ao GitHub, o Vercel publica sozinho.
 
-O que você edita no `/admin` fica salvo **só no navegador em que editou**. O computador da festa precisa ter as edições: exporte em **Dados** e importe lá. Para mudar o padrão de todos, edite `src/data/defaultConfig.ts`.
+O que você edita no `/admin` fica salvo no navegador em que editou. Para mudar o computador da festa a partir de outro aparelho, use o controle pelo celular ou exporte em **Dados** e importe lá. Para mudar o padrão de todos, edite `src/data/defaultConfig.ts`.
 
 ## Como usar o `/admin`
 
@@ -59,6 +59,13 @@ Espelhar mostra tudo o que está na tela do notebook. Para usar o `/admin` duran
 ## Como as pistas avançam
 
 A letra da Pista 1 já vem registrada, porque aparece no vídeo do Agente M. A tela mostra a Pista 1; o grupo a segue, acha a Pista 2 na casa e digita a letra dela. Só então a Pista 2 aparece na tela, e assim por diante. A Pista 7 (senha) também não aparece na tela, a menos que você ligue essa opção em **Pistas**.
+
+## Controlar pelo celular
+
+1. No computador da festa: `/admin` > **Ao vivo** > **Controle pelo celular** > **Gerar código**.
+2. No celular: abra o `/admin` do site publicado, entre com o PIN e digite o código em **Este é o celular**.
+
+Funciona com o jogo no Vercel ou em `localhost`, e o celular pode estar no 4G. O computador precisa ter internet e o jogo aberto. Não há banco de dados: as mudanças vão criptografadas por servidores MQTT públicos (EMQX, HiveMQ e Eclipse), que não têm garantia de funcionamento. Se todos caírem, o jogo continua normalmente e só o controle remoto para.
 
 ## Ensaio e checklist
 
