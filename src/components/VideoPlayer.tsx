@@ -5,11 +5,18 @@ import HudPanel from './HudPanel';
 interface Props {
   src: string;
   label: string;
+  /**
+   * Chamado quando o vídeo termina. Também é chamado se ele não abrir ou for do
+   * YouTube (que não avisa quando acaba), para a missão nunca ficar presa.
+   */
   onEnded?: () => void;
+  /** Impede adiantar: só dá para voltar a trechos já assistidos. */
+  noSkip?: boolean;
 }
 
-export default function VideoPlayer({ src, label, onEnded }: Props) {
+export default function VideoPlayer({ src, label, onEnded, noSkip = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
+  const watched = useRef(0);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -24,6 +31,10 @@ export default function VideoPlayer({ src, label, onEnded }: Props) {
     setFailed(false);
     setUseAlternative(false);
   }, [src]);
+
+  useEffect(() => {
+    if (youtube || failed) onEnded?.();
+  }, [youtube, failed]);
 
   return (
     <HudPanel tone={failed ? 'warn' : 'hud'} className="mx-auto w-full max-w-[min(100%,calc(66vh*16/9))] p-2">
@@ -68,7 +79,22 @@ export default function VideoPlayer({ src, label, onEnded }: Props) {
               preload="auto"
               aria-label={label}
               onPlay={() => setStarted(true)}
-              onEnded={onEnded}
+              onLoadStart={() => {
+                watched.current = 0;
+              }}
+              onTimeUpdate={(event) => {
+                const video = event.currentTarget;
+                if (!video.seeking) watched.current = Math.max(watched.current, video.currentTime);
+              }}
+              onSeeking={(event) => {
+                const video = event.currentTarget;
+                if (noSkip && video.currentTime > watched.current + 1) video.currentTime = watched.current;
+              }}
+              onEnded={() => {
+                // Sai da tela cheia do vídeo para o próximo botão aparecer.
+                if (document.fullscreenElement === ref.current) void document.exitFullscreen();
+                onEnded?.();
+              }}
               onError={() => {
                 if (alternative && !useAlternative) setUseAlternative(true);
                 else setFailed(true);

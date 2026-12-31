@@ -46,6 +46,10 @@ function cleanConfig(raw: unknown): GameConfig {
   if (!/^#[0-9a-f]{6}$/i.test(config.appearance.accent)) {
     config.appearance.accent = defaultConfig.appearance.accent;
   }
+  // Troca o título antigo em configurações já salvas ou importadas.
+  if (config.labels.biancaTitle === 'Transmissão da Bianca') {
+    config.labels.biancaTitle = defaultConfig.labels.biancaTitle;
+  }
   config.appearance.textScale = clamp(config.appearance.textScale, 70, 140);
   config.sound.volume = clamp(config.sound.volume, 0, 100);
   if (!config.pin.trim()) config.pin = defaultConfig.pin;

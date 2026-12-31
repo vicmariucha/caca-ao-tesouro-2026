@@ -19,7 +19,6 @@ export interface Labels {
   lockStatus: string;
   unlocked: string;
   openButton: string;
-  briefingTitle: string;
   startButton: string;
   slotsTitle: string;
   letterLabel: string;

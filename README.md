@@ -23,7 +23,7 @@ Dentro de `public/videos/`, com estes nomes:
 | Arquivo | Etapa |
 | --- | --- |
 | `agente-m.mp4` | Transmissão inicial |
-| `bianca.mp4` | Vídeo da Bianca |
+| `bianca.mp4` | Vídeo da Agente B |
 
 Use MP4 com vídeo H.264 e áudio AAC. Vídeo de iPhone (`.MOV`, HEVC) pode não abrir no Chrome. Para converter com o ffmpeg:
 
@@ -37,13 +37,13 @@ No GitHub, cada arquivo pode ter até 100 MB (25 MB se enviado pelo site). Se o 
 
 ## Publicar no Vercel
 
-O `vercel.json` faz o endereço `/admin` funcionar no site publicado. Depois de enviar os arquivos ao GitHub, o Vercel publica sozinho.
+O build cria a página `/admin` e o `vercel.json` redireciona os demais endereços para o jogo. Depois de enviar os arquivos ao GitHub, o Vercel publica sozinho.
 
 O que você edita no `/admin` fica salvo **só no navegador em que editou**. O computador da festa precisa ter as edições: exporte em **Dados** e importe lá. Para mudar o padrão de todos, edite `src/data/defaultConfig.ts`.
 
 ## Como usar o `/admin`
 
-- **Ao vivo:** cronômetro, etapa atual, liberar pista, resetar e mandar um recado do Agente M para a tela.
+- **Ao vivo:** liberar ou esconder o apoio do Agente M (começa oculto), cronômetro, etapa atual, liberar pista, resetar e mandar um recado do Agente M para a tela.
 - **Pistas:** editar, adicionar, duplicar, reordenar e excluir pistas; pista da senha e senha.
 - **Vídeos e final:** vídeos, última transmissão (pode ser desligada), encerramento e arquivo final.
 - **Textos:** nome da família, transcrição e todos os botões e avisos das telas.
@@ -55,6 +55,10 @@ Respostas, enigmas e locais ficam borrados até você clicar em **Mostrar respos
 ### Controlar sem mostrar spoiler na TV
 
 Espelhar mostra tudo o que está na tela do notebook. Para usar o `/admin` durante a festa, troque para **estender** a tela (Windows: `Win + P` > Estender), deixe o jogo na TV e o `/admin` no notebook. As duas janelas ficam sincronizadas, desde que estejam no **mesmo navegador do mesmo computador**.
+
+## Como as pistas avançam
+
+A letra da Pista 1 já vem registrada, porque aparece no vídeo do Agente M. A tela mostra a Pista 1; o grupo a segue, acha a Pista 2 na casa e digita a letra dela. Só então a Pista 2 aparece na tela, e assim por diante. A Pista 7 (senha) também não aparece na tela, a menos que você ligue essa opção em **Pistas**.
 
 ## Ensaio e checklist
 

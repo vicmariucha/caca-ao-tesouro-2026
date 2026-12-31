@@ -156,7 +156,7 @@ export function VideosCard({ config }: Props) {
           onChange={(agentM) => set({ videos: { ...config.videos, agentM } })}
         />
         <VideoField
-          label="Vídeo da Bianca"
+          label="Vídeo da Agente B"
           value={config.videos.bianca}
           onChange={(bianca) => set({ videos: { ...config.videos, bianca } })}
         />
@@ -280,11 +280,11 @@ export function PasswordCard({ config }: Props) {
 export function EndingCard({ config }: Props) {
   const { options, finalFile } = config;
   return (
-    <Card title="Depois do vídeo da Bianca">
+    <Card title="Depois do vídeo da Agente B">
       <div className="grid gap-4">
         <Toggle
           label="Mostrar a última transmissão (piscina e baú da moto)"
-          help="Desligado, o vídeo da Bianca vai direto para a celebração de 2027."
+          help="Desligado, o vídeo da Agente B vai direto para a celebração de 2027."
           checked={options.finalStage}
           onChange={(finalStage) => set({ options: { ...options, finalStage } })}
         />

@@ -8,7 +8,7 @@ const NAMES: [Stage, string][] = [
   ['briefing', 'Vídeo do Agente M'],
   ['clues', 'Pistas'],
   ['anagram', 'Senha'],
-  ['bianca', 'Vídeo da Bianca'],
+  ['bianca', 'Vídeo da Agente B'],
   ['final', 'Última transmissão'],
   ['done', 'Celebração'],
 ];
