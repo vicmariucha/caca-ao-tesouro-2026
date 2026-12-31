@@ -16,6 +16,11 @@ const OPTIONS: [keyof GameConfig['options'], string, string][] = [
   ['highlightLetters', 'Letra-chave em vermelho', 'Destaca no enigma a letra entre colchetes, como no PDF.'],
   ['typingEffect', 'Efeito de digitação', 'Desligado, os enigmas aparecem inteiros de uma vez.'],
   ['showCategory', 'Mostrar a categoria da pista', 'Selo GERAL ou FAMILIAR ao lado do título.'],
+  [
+    'selfDestruct',
+    'Autodestruir o vídeo do Agente M',
+    'Explode no final e não pode ser visto de novo. Para ensaiar outra vez, clique em “Vídeo do Agente M” em Ao vivo.',
+  ],
   ['showTranscript', 'Oferecer a transcrição do Agente M', 'Botão abaixo do vídeo inicial.'],
   ['doubleConfirm', 'Pedir dois cliques no final', 'Evita revelar algo sem querer.'],
   ['scanlines', 'Linhas de varredura', 'Efeito de monitor antigo sobre a tela.'],

@@ -67,6 +67,10 @@ A letra da Pista 1 já vem registrada, porque aparece no vídeo do Agente M. A t
 
 Funciona com o jogo no Vercel ou em `localhost`, e o celular pode estar no 4G. O computador precisa ter internet e o jogo aberto. Não há banco de dados: as mudanças vão criptografadas por servidores MQTT públicos (EMQX, HiveMQ e Eclipse), que não têm garantia de funcionamento. Se todos caírem, o jogo continua normalmente e só o controle remoto para.
 
+## Vídeo que se autodestrói
+
+O vídeo do Agente M só passa uma vez: perto do fim aparece uma contagem, a tela explode e o arquivo fica inacessível, mesmo recarregando a página. Para ver de novo num ensaio, use `/admin` > **Ao vivo** > **Vídeo do Agente M**, ou resete o progresso. Se trocar o vídeo, ajuste em **Vídeos e final** quando a explosão começa. Para desligar: **Aparência e som** > **Autodestruir o vídeo**.
+
 ## Ensaio e checklist
 
 1. Em `/admin`, clique em **Adiantar para agora** e jogue do começo ao fim, com som, na TV.

@@ -5,7 +5,7 @@ import { admin } from '../../hooks/useGame';
 import { lettersMatchPassword, markedLetters, normalize } from '../../lib/text';
 import { alternativeSource, probeVideo, youtubeId } from '../../lib/video';
 import ConfirmButton from '../ConfirmButton';
-import { Card, Field, ImageField, Notice, Toggle } from './fields';
+import { Card, Field, ImageField, Notice, Slider, Toggle } from './fields';
 
 function VideoField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const [result, setResult] = useState<{ tone: 'ok' | 'warn' | 'error'; text: string } | null>(null);
@@ -155,6 +155,17 @@ export function VideosCard({ config }: Props) {
           value={config.videos.agentM}
           onChange={(agentM) => set({ videos: { ...config.videos, agentM } })}
         />
+        {config.options.selfDestruct && (
+          <Slider
+            label="A explosão começa, antes do fim do vídeo do Agente M, em"
+            unit=" s"
+            min={0}
+            max={15}
+            step={0.05}
+            value={config.videos.blastLead}
+            onChange={(blastLead) => set({ videos: { ...config.videos, blastLead } })}
+          />
+        )}
         <VideoField
           label="Vídeo da Agente B"
           value={config.videos.bianca}

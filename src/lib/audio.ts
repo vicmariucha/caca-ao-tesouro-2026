@@ -212,6 +212,18 @@ export const sfx = {
     }
     [523, 659, 1047].forEach((f) => tone(f, 1.26, 1.6, { type: 'triangle', gain: 0.09 }));
   },
+  /** Autodestruição: interferência crescente e, depois de `delay` segundos, o estouro. */
+  selfDestruct: (delay = 0.9) => {
+    noise(700, 0, delay, { gain: 0.3, slideTo: 5000, q: 2, attack: delay * 0.8 });
+    tone(140, 0, delay, { type: 'sawtooth', gain: 0.14, slideTo: 1500, attack: delay * 0.7 });
+    noise(1600, delay, 1.6, { filter: 'lowpass', gain: 0.9, slideTo: 60 });
+    tone(110, delay, 1.5, { gain: 0.8, slideTo: 24 });
+    noise(500, delay + 0.25, 2.4, { filter: 'lowpass', gain: 0.35, slideTo: 50 });
+    // Estilhaços caindo e brasas estalando.
+    for (let i = 0; i < 26; i++) {
+      noise(2200 + Math.random() * 4500, delay + 0.4 + Math.random() * 2.8, 0.05, { gain: 0.12, q: 5 });
+    }
+  },
   /** Fogo de artifício: subida, estouro e faíscas. */
   firework: () => {
     tone(500, 0, 0.5, { gain: 0.05, slideTo: 1900 });
@@ -224,6 +236,7 @@ export const sfx = {
 
 /** Lista usada nos botões de teste do /admin. */
 export const SOUND_NAMES: [keyof typeof sfx, string][] = [
+  ['selfDestruct', 'Autodestruição'],
   ['key', 'Tecla'],
   ['tick', 'Contagem final'],
   ['sonar', 'Sonar'],

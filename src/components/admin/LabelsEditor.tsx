@@ -10,6 +10,8 @@ const GROUPS: [string, [keyof Labels, string][]][] = [
       ['lockStatus', 'Aviso acima do cronômetro'],
       ['unlocked', 'Aviso ao zerar'],
       ['openButton', 'Botão de abrir a transmissão'],
+      ['destroyedTitle', 'Vídeo destruído: título'],
+      ['destroyedText', 'Vídeo destruído: texto'],
       ['startButton', 'Botão de iniciar'],
     ],
   ],

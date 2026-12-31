@@ -208,6 +208,35 @@
     }
   }
 
+  /* Tela queimada onde ficava o vídeo do Agente M. */
+  .burnt {
+    background:
+      radial-gradient(ellipse at 50% 120%, rgb(245 158 11 / 0.3), transparent 55%),
+      radial-gradient(circle at 12% 95%, rgb(239 68 68 / 0.35), transparent 30%),
+      radial-gradient(circle at 88% 100%, rgb(239 68 68 / 0.3), transparent 32%), #070404;
+  }
+  /* Brasas subindo. */
+  .burnt::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -100%;
+    background:
+      radial-gradient(circle, #fb923c 0 2px, transparent 3px) 0 0 / 11rem 13rem,
+      radial-gradient(circle, #fbbf24 0 1.5px, transparent 2.5px) 4rem 6rem / 17rem 15rem,
+      radial-gradient(circle, #ef4444 0 2px, transparent 3px) 8rem 2rem / 23rem 19rem;
+    opacity: 0.55;
+    mask-image: linear-gradient(transparent 8%, #000 50%);
+    animation: embers 14s linear infinite;
+  }
+  @keyframes embers {
+    to {
+      background-position:
+        2rem -26rem,
+        2rem -24rem,
+        11rem -36rem;
+    }
+  }
+
   /* Campos do /admin */
   .field {
     width: 100%;

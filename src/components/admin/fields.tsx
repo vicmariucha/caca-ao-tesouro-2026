@@ -94,26 +94,31 @@ export function Slider({
   value,
   min,
   max,
+  step = 5,
+  unit = '%',
   onChange,
 }: {
   label: string;
   value: number;
   min: number;
   max: number;
+  step?: number;
+  unit?: string;
   onChange: (value: number) => void;
 }) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-[1.05rem] font-semibold">
-        {label}: {value}%
+        {label}: {value.toLocaleString('pt-BR')}
+        {unit}
       </label>
       <input
         id={id}
         type="range"
         min={min}
         max={max}
-        step={5}
+        step={step}
         value={value}
         className="w-full accent-hud"
         onChange={(event) => onChange(Number(event.target.value))}

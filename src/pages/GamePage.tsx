@@ -50,7 +50,7 @@ export default function GamePage() {
 
   const screens = {
     lock: <LockStage config={config} />,
-    briefing: <BriefingStage config={config} />,
+    briefing: <BriefingStage config={config} progress={progress} />,
     clues: <CluesStage config={config} progress={progress} />,
     anagram: <AnagramStage config={config} progress={progress} />,
     bianca: <BiancaStage config={config} />,

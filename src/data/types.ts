@@ -19,6 +19,8 @@ export interface Labels {
   lockStatus: string;
   unlocked: string;
   openButton: string;
+  destroyedTitle: string;
+  destroyedText: string;
   startButton: string;
   slotsTitle: string;
   letterLabel: string;
@@ -58,6 +60,8 @@ export interface GameConfig {
   videos: {
     agentM: string;
     bianca: string;
+    /** Quantos segundos antes do fim começa a explosão no vídeo do Agente M. */
+    blastLead: number;
   };
   transcript: string;
   /** Pistas com letra, na ordem do jogo. */
@@ -84,6 +88,8 @@ export interface GameConfig {
     highlightLetters: boolean;
     showCategory: boolean;
     typingEffect: boolean;
+    /** O vídeo do Agente M explode no fim e não pode ser visto de novo. */
+    selfDestruct: boolean;
     showTranscript: boolean;
     /** Mostra o texto da pista da senha na tela, em vez de esperar que o grupo a encontre. */
     showPasswordClue: boolean;
@@ -121,6 +127,8 @@ export interface GameProgress {
   hintsEnabled: boolean;
   /** Pistas com apoio do Agente M já solicitado (índice ou uma das constantes abaixo). */
   hints: number[];
+  /** O vídeo do Agente M já se autodestruiu. */
+  videoDestroyed: boolean;
   finalFileRevealed: boolean;
   /** Mensagem enviada pelo /admin que está na tela agora. Vazio = nenhuma. */
   broadcast: string;

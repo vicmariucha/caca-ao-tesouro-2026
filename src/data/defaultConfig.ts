@@ -25,6 +25,8 @@ export const defaultConfig: GameConfig = {
   videos: {
     agentM: '/videos/agente-m.mp4',
     bianca: '/videos/bianca.mp4',
+    // A explosão começa em 2:24,5 de um vídeo de 2:28,65.
+    blastLead: 4.15,
   },
 
   transcript:
@@ -113,6 +115,8 @@ Para libertá-lo, procurem nas profundezas onde o céu se reflete, mas as estrel
     lockStatus: 'PROTOCOLO DE BLOQUEIO ATIVO // LIBERAÇÃO AGENDADA',
     unlocked: 'TRANSMISSÃO LIBERADA',
     openButton: 'Acessar transmissão do Agente M',
+    destroyedTitle: 'ARQUIVO DESTRUÍDO',
+    destroyedText: 'Esta mensagem se autodestruiu e não pode mais ser acessada. Só a transcrição sobreviveu.',
     startButton: 'Iniciar missão',
     slotsTitle: 'Código interceptado',
     letterLabel: 'Letra encontrada',
@@ -139,6 +143,7 @@ Para libertá-lo, procurem nas profundezas onde o céu se reflete, mas as estrel
     highlightLetters: true,
     showCategory: false,
     typingEffect: true,
+    selfDestruct: true,
     showTranscript: true,
     showPasswordClue: false,
     finalStage: true,
@@ -163,6 +168,7 @@ export const defaultProgress: GameProgress = {
   solved: 1,
   hintsEnabled: false,
   hints: [],
+  videoDestroyed: false,
   finalFileRevealed: false,
   broadcast: '',
 };

@@ -72,6 +72,7 @@ function cleanProgress(raw: unknown, clueCount: number): GameProgress {
     stage,
     solved: STAGES.indexOf(stage) > STAGES.indexOf('clues') ? clueCount : solved,
     hints: Array.isArray(source.hints) ? source.hints.filter((n) => Number.isInteger(n)) : [],
+    videoDestroyed: progress.videoDestroyed,
     finalFileRevealed: progress.finalFileRevealed,
     broadcast: progress.broadcast,
     hintsEnabled: progress.hintsEnabled,
@@ -196,6 +197,9 @@ export const game = {
       setProgress({ stage: 'briefing' });
     }
   },
+  destroyVideo() {
+    if (state.progress.stage === 'briefing') setProgress({ videoDestroyed: true });
+  },
   startMission() {
     if (state.progress.stage === 'briefing') setProgress({ stage: 'clues' });
   },
@@ -271,6 +275,8 @@ export const admin = {
       stage,
       solved: afterClues ? state.config.clues.length : state.progress.solved,
       finalFileRevealed: false,
+      // Voltar para o vídeo pelo /admin restaura o arquivo, para poder ensaiar.
+      ...(stage === 'briefing' && { videoDestroyed: false }),
     });
   },
   /** Abre a pista `index`, com a letra dela e as anteriores já registradas. */
